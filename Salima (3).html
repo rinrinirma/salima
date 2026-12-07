@@ -1,0 +1,697 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Salima</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&display=swap">
+<style>
+/* Layout: satu kolom tengah, tiga layar (cover, pilih level, baca) dengan kartu putih besar berdasar krem. */
+:root {
+  --bg: #fff5dc;
+  --card: #ffffff;
+  --ink: #2b2a4c;
+  --muted: #6b6590;
+  --line: #ece4d2;
+  --ledge: #e2d9c6;
+  --amber: #ffb800;
+  --c-red: #e63946;
+  --c-blue: #2f86de;
+  --c-green: #2a9d3f;
+  --c-orange: #d97a00;
+  --c-purple: #8e44ad;
+  --btn-green: #2a9d3f;
+  --btn-orange: #d97a00;
+  --btn-blue: #2563c9;
+  --font: "Comic Neue", "Comic Sans MS", "Chalkboard SE", "Trebuchet MS", sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 18px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 18px 32px;
+  min-height: 100vh;
+}
+.app { max-width: 920px; margin: 0 auto; }
+button { font-family: inherit; cursor: pointer; }
+button:focus-visible, select:focus-visible, input:focus-visible { outline: 4px solid var(--c-blue); outline-offset: 3px; }
+
+.pill {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--card); color: var(--ink);
+  border: 3px solid var(--line); border-radius: 999px;
+  padding: 8px 18px; font-weight: 700; font-size: 1rem;
+  box-shadow: 0 4px 0 var(--ledge);
+}
+button.pill:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ledge); }
+
+.btn {
+  border: 0; border-radius: 999px; color: #fff;
+  padding: 16px 30px; font-weight: 700; font-size: 1.25rem;
+  box-shadow: 0 6px 0 rgba(43, 42, 76, .22);
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  transition: transform .08s, box-shadow .08s;
+}
+.btn:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 2px 0 rgba(43, 42, 76, .22); }
+.btn.green { background: var(--btn-green); }
+.btn.orange { background: var(--btn-orange); }
+.btn.blue { background: var(--btn-blue); }
+.btn:disabled { background: #bdb6a3; box-shadow: 0 6px 0 #a39c89; cursor: not-allowed; }
+
+[hidden] { display: none !important; }
+
+/* Cover */
+.cover { text-align: center; padding-top: 4vh; display: flex; flex-direction: column; align-items: center; gap: 18px; }
+.cover .icons { font-size: clamp(52px, 12vw, 88px); line-height: 1; display: flex; gap: 20px; }
+.logo { font-size: clamp(64px, 17vw, 150px); font-weight: 700; line-height: 1; letter-spacing: .02em; margin: 6px 0 0; }
+.logo span:nth-child(5n+1) { color: var(--c-red); }
+.logo span:nth-child(5n+2) { color: var(--c-blue); }
+.logo span:nth-child(5n+3) { color: var(--c-green); }
+.logo span:nth-child(5n+4) { color: var(--c-orange); }
+.logo span:nth-child(5n+5) { color: var(--c-purple); }
+.cover .sub { font-size: clamp(1.2rem, 3.4vw, 1.9rem); color: var(--muted); margin: 0; text-wrap: balance; max-width: 22em; }
+.cover .full { font-size: clamp(1.15rem, 3.6vw, 1.7rem); color: var(--muted); margin: 0; text-wrap: balance; }
+.cover .full b { color: var(--ink); }
+.cover .hint { font-size: 1rem; color: var(--muted); max-width: 30em; margin: 10px 0 0; }
+
+/* Level picker */
+h2.title { text-align: center; font-size: clamp(2rem, 6vw, 3.2rem); margin: 8px 0 20px; }
+.levels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-width: 840px; margin: 0 auto; }
+.lvl {
+  position: relative; background: var(--card); border: 3px solid var(--line); border-radius: 26px;
+  padding: 14px 12px; text-align: center; color: var(--ink); min-width: 0;
+  box-shadow: 0 5px 0 var(--ledge);
+}
+.lvl:hover { border-color: var(--amber); }
+.lvl:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--ledge); }
+.lvl b { display: block; font-size: 1.3rem; }
+.lvl small { display: block; font-size: .95rem; color: var(--muted); margin-top: 2px; }
+.lvl .ok { position: absolute; top: 8px; right: 12px; font-size: 1.1rem; color: var(--c-green); }
+.settings { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 22px auto 0; max-width: 840px; }
+.settings label { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.settings select { font: inherit; font-weight: 700; color: var(--ink); background: transparent; border: 0; max-width: 190px; min-width: 0; }
+.settings input[type=range] { width: 120px; accent-color: var(--c-blue); }
+.note { text-align: center; color: var(--muted); font-size: .95rem; margin: 12px auto 0; max-width: 34em; }
+.back { display: flex; justify-content: center; margin-top: 28px; }
+
+/* Reading screen */
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.dots { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
+.dots i { width: 18px; height: 18px; border-radius: 50%; background: #e8dfcb; }
+.dots i.done { background: var(--c-green); }
+.dots i.now { background: var(--amber); transform: scale(1.25); }
+
+.card {
+  position: relative; background: var(--card); border-radius: 36px;
+  box-shadow: 0 10px 0 var(--ledge);
+  padding: 22px 16px 40px; text-align: center; min-height: 340px;
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 8px;
+}
+.pic { font-size: clamp(64px, 14vw, 104px); line-height: 1.1; }
+.label { font-weight: 700; color: var(--muted); font-size: 1.15rem; margin: 0; }
+.word { display: flex; flex-wrap: wrap; justify-content: center; gap: .25em .45em; margin: 18px 0 8px; font-size: clamp(66px, 17vw, 150px); font-weight: 700; line-height: 1.1; max-width: 100%; }
+.word.mid { font-size: clamp(54px, 13vw, 118px); }
+.word.long { font-size: clamp(40px, 9vw, 84px); }
+.wgroup { display: inline-flex; gap: .12em; }
+.syl {
+  position: relative; border: 0; background: transparent; padding: 0 .04em;
+  color: var(--c); font: inherit; line-height: inherit; transition: transform .15s;
+}
+.syl::after {
+  content: ""; position: absolute; left: -.05em; right: -.05em; bottom: -.1em;
+  height: .09em; min-height: 6px; border-radius: 6px; background: var(--c);
+  transform: scaleX(0); transition: transform .15s;
+}
+.syl.active { transform: translateY(-6px) scale(1.07); }
+.syl.active::after { transform: scaleX(1); }
+
+.status { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 1.6rem; font-weight: 700; margin: 24px 0 10px; min-height: 2.2rem; }
+.bar { height: 16px; max-width: 360px; margin: 0 auto; background: #e2d9c6; border-radius: 999px; overflow: hidden; }
+.bar > div { height: 100%; width: 0; background: var(--amber); border-radius: 999px; transition: width .25s; }
+.actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; margin-top: 28px; }
+.fb { text-align: center; margin: 16px auto 0; min-height: 3.4rem; max-width: 34em; }
+.fb .msg { font-size: 1.4rem; font-weight: 700; }
+.fb .heard { font-size: 1.05rem; color: var(--muted); margin-top: 4px; overflow-wrap: anywhere; }
+.fb .pill { margin-top: 12px; text-decoration: none; }
+.fb.ok .msg { color: var(--c-green); }
+.fb.near .msg { color: var(--c-orange); }
+.fb.bad .msg { color: var(--c-red); }
+.fb.listen .msg { color: var(--muted); }
+.foot { text-align: center; color: var(--muted); font-size: 1rem; margin: 22px auto 0; max-width: 30em; }
+
+.pop {
+  position: absolute; inset: 0; border-radius: 36px; background: rgba(255, 255, 255, .94);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  font-size: clamp(40px, 10vw, 72px); font-weight: 700; color: var(--c-green);
+  animation: pop .5s ease-out;
+}
+.pop span { font-size: clamp(56px, 14vw, 100px); line-height: 1; }
+@keyframes pop { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: scale(1); } }
+
+/* Selesai */
+.finish { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 14px; padding-top: 6vh; }
+.finish .big { font-size: clamp(80px, 20vw, 140px); line-height: 1; }
+.finish h2 { font-size: clamp(2rem, 7vw, 3.4rem); margin: 0; }
+.finish p { margin: 0; color: var(--muted); font-size: 1.3rem; }
+
+@media (max-width: 420px) {
+  .btn { padding: 14px 22px; font-size: 1.1rem; }
+  .settings input[type=range] { width: 90px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .syl, .syl::after, .btn, .bar > div { transition: none; }
+  .pop { animation: none; }
+}
+</style>
+
+<div class="app">
+
+  <!-- COVER -->
+  <section id="cover" class="cover">
+    <div class="icons" aria-hidden="true"><span>📖</span><span>🔊</span></div>
+    <h1 class="logo" aria-label="Salima"><span>S</span><span>A</span><span>L</span><span>I</span><span>M</span><span>A</span></h1>
+    <p class="full"><b>S</b>ebelum <b>A</b>ktivitas <b>LI</b>ma <b>M</b>enit Memb<b>A</b>ca (SALIMA)</p>
+    <p class="sub">Dengarkan suaranya, lihat warna tiap suku kata, lalu ikuti membacanya!</p>
+    <button class="btn green" id="startBtn" type="button">Mulai Membaca</button>
+    <p class="hint">Gunakan headset atau speaker agar suara terdengar jelas. Ada 10 level, dari kata paling mudah sampai kata panjang.</p>
+  </section>
+
+  <!-- PILIH LEVEL -->
+  <section id="menu" hidden>
+    <h2 class="title">Pilih Halaman</h2>
+    <div class="levels" id="levelGrid"></div>
+    <div class="settings">
+      <label class="pill">Suara <select id="voiceSel" aria-label="Pilih suara"></select></label>
+      <label class="pill">Kecepatan <input id="rate" type="range" min="0.5" max="1.1" step="0.05" value="0.75"></label>
+      <button class="pill" id="testVoice" type="button">🔈 Tes suara</button>
+      <label class="pill" id="checkWrap" hidden><input type="checkbox" id="checkTgl" checked> 🎤 Cek bacaan</label>
+    </div>
+    <p class="note" id="voiceNote" hidden></p>
+    <p class="note" id="micNote" hidden></p>
+    <div class="back"><button class="pill" id="toCover" type="button" style="font-size:1.3rem;padding:12px 30px">Kembali ke Cover</button></div>
+  </section>
+
+  <!-- BACA -->
+  <section id="play" hidden>
+    <div class="topbar">
+      <button class="pill" id="menuBtn" type="button">☰ Menu</button>
+      <span class="pill" id="lvlPill">Level 1</span>
+      <span class="pill" aria-label="Jumlah bintang">⭐ <span id="starCount">0</span></span>
+    </div>
+    <div class="dots" id="dots" aria-hidden="true"></div>
+    <div class="card" id="card">
+      <div class="pic" id="pic" aria-hidden="true"></div>
+      <p class="label" id="label"></p>
+      <div class="word" id="word"></div>
+    </div>
+    <div class="status" id="status" role="status" aria-live="polite"></div>
+    <div class="bar" aria-hidden="true"><div id="barFill"></div></div>
+    <div class="fb" id="fb" role="status" aria-live="polite"><div class="msg" id="fbMsg"></div><div class="heard" id="fbHeard"></div><a class="pill" id="openTab" target="_blank" rel="noopener" hidden>↗ Buka di tab sendiri</a></div>
+    <div class="actions">
+      <button class="btn orange" id="again" type="button">🔁 Dengar lagi</button>
+      <button class="btn blue" id="micBtn" type="button" hidden>🎤 Baca sekarang</button>
+      <button class="btn green" id="doneBtn" type="button" disabled>Sudah membaca ✓</button>
+    </div>
+    <p class="foot" id="foot">Ketuk suku kata untuk mendengarnya sendiri. Setelah kamu membaca dengan suara keras, tekan Sudah membaca.</p>
+  </section>
+
+  <!-- LEVEL SELESAI -->
+  <section id="finish" class="finish" hidden>
+    <div class="big" aria-hidden="true">🏆</div>
+    <h2 id="finTitle">Level selesai!</h2>
+    <p id="finSub"></p>
+    <div class="actions">
+      <button class="btn orange" id="finMenu" type="button">Pilih halaman</button>
+      <button class="btn green" id="finNext" type="button">Level berikutnya ➜</button>
+    </div>
+  </section>
+</div>
+
+<script>
+(function () {
+  // ---------- Data: suku kata dipisah "-", kata dipisah spasi ----------
+  var LEVELS = [
+    { d: "2 suku kata, huruf hidup", w: [["a-ku","🙋"],["i-bu","👩"],["ba-ju","👕"],["bu-ku","📕"],["ka-ki","🦶"],["ma-ta","👁️"],["su-su","🥛"],["sa-pi","🐄"],["ku-da","🐴"],["ti-ga","3️⃣"]] },
+    { d: "2 suku kata lanjutan", w: [["ro-ti","🍞"],["ke-ju","🧀"],["ra-ja","👑"],["ko-ta","🏙️"],["bo-la","⚽"],["ha-ti","❤️"],["pa-gi","🌅"],["sa-ya","🙋"],["te-bu","🌾"],["ko-pi","☕"]] },
+    { d: "akhiran huruf mati", w: [["ma-kan","🍽️"],["mi-num","🥤"],["i-kan","🐟"],["ta-man","🌳"],["da-pur","🍳"],["ka-sur","🛏️"],["ma-lam","🌙"],["ru-mah","🏠"],["ti-kus","🐭"],["me-rah","🔴"]] },
+    { d: "suku kata tertutup", w: [["pin-tu","🚪"],["lam-pu","💡"],["bam-bu","🎍"],["sen-dok","🥄"],["pen-sil","✏️"],["ban-tal","😴"],["kan-cil","🦌"],["tem-bok","🧱"],["ker-tas","📄"],["kur-si","🪑"]] },
+    { d: "3 suku kata mudah", w: [["se-pe-da","🚲"],["se-pa-tu","👟"],["ra-ke-ta","🚀"],["ba-na-na","🍌"],["ka-me-ra","📷"],["ce-ri-ta","📖"],["pe-ta-ni","🧑‍🌾"],["ka-ra-te","🥋"],["ko-mo-do","🦎"],["pi-ja-ma","🛌"]] },
+    { d: "3 suku kata campur", w: [["ke-lin-ci","🐰"],["te-le-pon","📞"],["pe-sa-wat","✈️"],["se-ko-lah","🏫"],["ma-ka-nan","🍱"],["mi-nu-man","🧃"],["pa-ra-sut","🪂"],["me-nu-lis","✍️"],["pe-lu-kis","🎨"],["ka-len-der","📅"]] },
+    { d: "huruf ng", w: [["bu-rung","🐦"],["ku-ning","🟡"],["pi-ring","🍽️"],["ku-cing","🐱"],["ta-ngan","🖐️"],["bin-tang","⭐"],["ja-gung","🌽"],["mang-ga","🥭"],["ka-ngu-ru","🦘"],["ge-lang","⭕"]] },
+    { d: "ny, kh, sy, au", w: [["nya-la","🔥"],["se-nyum","😊"],["nya-man","😌"],["kha-bar","📰"],["kha-wa-tir","😟"],["syu-kur","🙏"],["ba-nyak","🔢"],["pu-lau","🏝️"],["ker-bau","🐃"],["pe-ran-tau","🧳"]] },
+    { d: "4 suku kata", w: [["ma-ta-ha-ri","☀️"],["ku-pu-ku-pu","🦋"],["ka-ca-ma-ta","👓"],["ke-lu-ar-ga","👨‍👩‍👧"],["te-le-vi-si","📺"],["ma-ha-sis-wa","🎓"],["ko-pe-ra-si","🤝"],["ke-ra-ja-an","🏰"],["pe-la-ya-ran","⛵"],["ke-se-ha-tan","💪"]] },
+    { d: "kata panjang & gabungan", w: [["se-la-mat pa-gi","🌅"],["te-ri-ma ka-sih","🙏"],["ru-mah sa-kit","🏥"],["ke-bun bi-na-tang","🦁"],["se-ko-lah da-sar","🏫"],["ta-man ba-ca","📚"],["ko-mu-ni-ka-si","💬"],["ke-pu-lau-an","🏝️"],["ma-ta-ha-ri ter-bit","🌄"],["sa-ya su-ka ba-ca","😍"]] }
+  ];
+  var COLORS = ["var(--c-red)","var(--c-blue)","var(--c-green)","var(--c-orange)","var(--c-purple)"];
+
+  // ---------- Util ----------
+  function $(id) { return document.getElementById(id); }
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} return null; }
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function parse(s) {
+    var groups = s.split(" ").map(function (g) { return g.split("-"); });
+    var syl = [], i = 0;
+    groups.forEach(function (g, gi) { g.forEach(function (t) { syl.push({ t: t, g: gi, i: i++ }); }); });
+    return { groups: groups, syl: syl, text: groups.map(function (g) { return g.join(""); }).join(" ") };
+  }
+
+  // ---------- State ----------
+  var st = { lv: 0, wi: 0, stars: parseInt(store("ayo.stars") || "0", 10) || 0, done: {} };
+  try { st.done = JSON.parse(store("ayo.done") || "{}") || {}; } catch (e) { st.done = {}; }
+  var dict = null, dictLang = "id", attempt = null, fails = 0, phase = "listen", micBlocked = false, checkOn = store("ayo.check") !== "0";
+  var token = 0, cur = null, rate = parseFloat(store("ayo.rate") || "0.75") || 0.75, voiceName = store("ayo.voice") || "";
+
+  // ---------- Layar ----------
+  var screens = ["cover", "menu", "play", "finish"];
+  function show(name) {
+    stopAll();
+    abortMic();
+    screens.forEach(function (s) { $(s).hidden = s !== name; });
+    window.scrollTo(0, 0);
+  }
+
+  // ---------- Audio: efek (Web Audio) ----------
+  var ac = null;
+  function ctx() {
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      if (ac.state === "suspended") ac.resume();
+    } catch (e) { ac = null; }
+    return ac;
+  }
+  var SCALE = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
+  function tone(freq, t0, dur, type, vol) {
+    var a = ctx(); if (!a) return;
+    var o = a.createOscillator(), g = a.createGain(), t = a.currentTime + t0;
+    o.type = type || "triangle"; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol || 0.18, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(a.destination);
+    o.start(t); o.stop(t + dur + 0.05);
+  }
+  function blip(i) { tone(SCALE[i % SCALE.length], 0, 0.16, "triangle", 0.2); }
+  function chime() { [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) { tone(f, i * 0.09, 0.4, "sine", 0.2); }); }
+  function cheer() { [659.25, 783.99, 1046.5, 1318.5].forEach(function (f, i) { tone(f, i * 0.1, 0.3, "square", 0.08); }); }
+
+  // ---------- Suara (Speech Synthesis) ----------
+  var hasTTS = "speechSynthesis" in window;
+  function voices() { return hasTTS ? speechSynthesis.getVoices() : []; }
+  function getVoice() {
+    var all = voices();
+    var pick = all.filter(function (v) { return v.name === voiceName; })[0];
+    if (pick) return pick;
+    return all.filter(function (v) { return /^id/i.test(v.lang); })[0] || null;
+  }
+  function fillVoices() {
+    var sel = $("voiceSel"), all = voices();
+    var id = all.filter(function (v) { return /^id/i.test(v.lang); });
+    var list = id.length ? id : all;
+    sel.innerHTML = "";
+    list.forEach(function (v) {
+      var o = document.createElement("option");
+      o.value = v.name; o.textContent = v.name; sel.appendChild(o);
+    });
+    if (!list.length) { var o = document.createElement("option"); o.textContent = "Bawaan perangkat"; sel.appendChild(o); }
+    var cur = getVoice();
+    if (cur) sel.value = cur.name;
+    var note = $("voiceNote");
+    note.hidden = !(hasTTS && !id.length);
+    note.textContent = "Suara bahasa Indonesia belum ditemukan di perangkat ini. Pasang suara Indonesia di pengaturan perangkat agar pelafalan lebih tepat.";
+    if (!hasTTS) { note.hidden = false; note.textContent = "Peramban ini belum mendukung suara bicara. Efek bunyi tetap berjalan, tetapi ucapan suku kata tidak terdengar."; }
+  }
+  function speak(text) {
+    return new Promise(function (res) {
+      if (!hasTTS) { setTimeout(res, 450 + text.length * 90); return; }
+      var u = new SpeechSynthesisUtterance(text), fin, tm, ended = false;
+      u.lang = "id-ID"; u.rate = rate;
+      var v = getVoice(); if (v) u.voice = v;
+      fin = function () { if (!ended) { ended = true; clearTimeout(tm); res(); } };
+      u.onend = fin; u.onerror = fin;
+      tm = setTimeout(fin, 2500 + text.length * 300);
+      speechSynthesis.speak(u);
+    });
+  }
+  function stopAll() {
+    token++;
+    if (hasTTS) { try { speechSynthesis.cancel(); } catch (e) {} }
+  }
+
+  // ---------- Menu ----------
+  function buildMenu() {
+    var g = $("levelGrid"); g.innerHTML = "";
+    LEVELS.forEach(function (lv, i) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "lvl";
+      b.innerHTML = (st.done[i] ? '<span class="ok" aria-label="selesai">✓</span>' : "") + "<b>Level " + (i + 1) + "</b><small>" + lv.d + "</small>";
+      b.addEventListener("click", function () { startLevel(i); });
+      g.appendChild(b);
+    });
+  }
+
+  // ---------- Membaca ----------
+  function setStars() { $("starCount").textContent = st.stars; }
+  function setDots() {
+    var d = $("dots"); d.innerHTML = "";
+    for (var i = 0; i < LEVELS[st.lv].w.length; i++) {
+      var e = document.createElement("i");
+      e.className = i < st.wi ? "done" : i === st.wi ? "now" : "";
+      d.appendChild(e);
+    }
+  }
+  function setStatus(mode) {
+    phase = mode;
+    if (mode !== "listen") $("barFill").style.width = "100%";
+    updateUI();
+  }
+  function setActive(idxs) {
+    var nodes = $("word").querySelectorAll(".syl");
+    for (var i = 0; i < nodes.length; i++) nodes[i].classList.toggle("active", idxs.indexOf(i) !== -1);
+  }
+  function renderWord() {
+    var item = LEVELS[st.lv].w[st.wi];
+    cur = parse(item[0]);
+    $("pic").textContent = item[1];
+    $("label").textContent = st.wi === 0 ? "Contoh: simak dulu ya!" : "Ayo, ikuti bacaannya!";
+    var w = $("word"), total = cur.syl.reduce(function (n, s) { return n + s.t.length; }, 0);
+    w.className = "word" + (total > 14 ? " long" : total > 9 ? " mid" : "");
+    w.innerHTML = cur.groups.map(function (g, gi) {
+      return '<span class="wgroup">' + cur.syl.filter(function (s) { return s.g === gi; }).map(function (s) {
+        return '<button type="button" class="syl" data-i="' + s.i + '" style="--c:' + COLORS[s.i % COLORS.length] + '" aria-label="Suku kata ' + s.t + '">' + s.t + "</button>";
+      }).join("") + "</span>";
+    }).join("");
+    $("barFill").style.width = "0";
+    abortMic(); fails = 0; setFb("", "", "");
+    $("lvlPill").textContent = "Level " + (st.lv + 1);
+    setDots(); setStars();
+  }
+  async function playWord() {
+    var my = ++token;
+    if (hasTTS) { try { speechSynthesis.cancel(); } catch (e) {} }
+    setStatus("listen"); setActive([]);
+    var n = cur.syl.length;
+    $("barFill").style.width = "0";
+    await sleep(250); if (my !== token) return;
+    for (var i = 0; i < n; i++) {
+      setActive([i]); blip(i);
+      $("barFill").style.width = Math.round(((i + 0.5) / (n + 1)) * 100) + "%";
+      await speak(cur.syl[i].t); if (my !== token) return;
+      await sleep(120); if (my !== token) return;
+    }
+    setActive(cur.syl.map(function (s) { return s.i; }));
+    chime();
+    $("barFill").style.width = Math.round((n / (n + 1)) * 100) + "%";
+    await sleep(350); if (my !== token) return;
+    await speak(cur.text); if (my !== token) return;
+    await sleep(250); if (my !== token) return;
+    setActive([]);
+    setStatus("turn");
+  }
+  async function tapSyl(i) {
+    var my = ++token;
+    if (hasTTS) { try { speechSynthesis.cancel(); } catch (e) {} }
+    setStatus("turn"); setActive([i]); blip(i);
+    await speak(cur.syl[i].t);
+    if (my === token) setActive([]);
+  }
+  function startLevel(i) {
+    st.lv = i; st.wi = 0;
+    show("play"); renderWord(); playWord();
+  }
+  async function finishWord(award) {
+    stopAll();
+    if (award !== false) { st.stars++; store("ayo.stars", String(st.stars)); setStars(); }
+    if (award !== false) cheer();
+    var pop = document.createElement("div");
+    pop.className = "pop"; pop.innerHTML = award !== false ? "<span aria-hidden='true'>⭐</span>Hebat!" : "<span aria-hidden='true'>➡️</span>Lanjut!";
+    $("card").appendChild(pop);
+    phase = "listen"; updateUI();
+    await sleep(900);
+    pop.remove();
+    if (st.wi + 1 >= LEVELS[st.lv].w.length) { finishLevel(); return; }
+    st.wi++; renderWord(); playWord();
+  }
+  function finishLevel() {
+    st.done[st.lv] = true; store("ayo.done", JSON.stringify(st.done));
+    show("finish"); chime();
+    $("finTitle").textContent = "Level " + (st.lv + 1) + " selesai!";
+    $("finSub").textContent = "Kamu sudah punya " + st.stars + " bintang ⭐";
+    $("finNext").hidden = st.lv + 1 >= LEVELS.length;
+    buildMenu();
+  }
+
+  // ---------- Event ----------
+  $("startBtn").addEventListener("click", function () { ctx(); buildMenu(); fillVoices(); show("menu"); });
+  $("toCover").addEventListener("click", function () { show("cover"); });
+  $("menuBtn").addEventListener("click", function () { buildMenu(); show("menu"); });
+  $("again").addEventListener("click", function () { ctx(); abortMic(); setFb("", "", ""); playWord(); });
+  $("doneBtn").addEventListener("click", function () { finishWord(!micMode()); });
+  $("word").addEventListener("click", function (e) {
+    var b = e.target.closest(".syl"); if (!b || attempt) return;
+    ctx(); tapSyl(parseInt(b.getAttribute("data-i"), 10));
+  });
+  $("finMenu").addEventListener("click", function () { buildMenu(); show("menu"); });
+  $("finNext").addEventListener("click", function () { startLevel(st.lv + 1); });
+  $("voiceSel").addEventListener("change", function (e) { voiceName = e.target.value; store("ayo.voice", voiceName); });
+  $("rate").value = rate;
+  $("rate").addEventListener("input", function (e) { rate = parseFloat(e.target.value); store("ayo.rate", String(rate)); });
+  $("testVoice").addEventListener("click", async function () {
+    ctx(); stopAll(); var my = token;
+    blip(0); await sleep(150);
+    if (my === token) { await speak("Halo! Ayo belajar membaca."); }
+  });
+  // ---------- Cek bacaan: suara anak -> teks (capability dictation) -> bandingkan dengan kata ----------
+  var NUM = { "0": "nol", "1": "satu", "2": "dua", "3": "tiga", "4": "empat", "5": "lima", "6": "enam", "7": "tujuh", "8": "delapan", "9": "sembilan", "10": "sepuluh" };
+  function tokens(s) {
+    return String(s).toLowerCase().replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter(Boolean).map(function (t) { return NUM[t] || t; });
+  }
+  function lev(a, b) {
+    var p = [], i, j, c;
+    for (j = 0; j <= b.length; j++) p[j] = j;
+    for (i = 1; i <= a.length; i++) {
+      var prev = p[0]; p[0] = i;
+      for (j = 1; j <= b.length; j++) {
+        c = p[j];
+        p[j] = Math.min(p[j] + 1, p[j - 1] + 1, prev + (a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1));
+        prev = c;
+      }
+    }
+    return p[b.length];
+  }
+  function sim(a, b) { var m = Math.max(a.length, b.length); return m ? 1 - lev(a, b) / m : 0; }
+  function score(h) {
+    var t = cur.text.replace(/\s/g, "").toLowerCase(), toks = tokens(h), n = cur.groups.length, best = sim(t, toks.join(""));
+    for (var i = 0; i + n <= toks.length; i++) best = Math.max(best, sim(t, toks.slice(i, i + n).join("")));
+    return best;
+  }
+  function setFb(kind, msg, heard) {
+    $("openTab").hidden = true;
+    $("fb").className = "fb" + (kind ? " " + kind : "");
+    $("fbMsg").textContent = msg || "";
+    $("fbHeard").textContent = heard ? "Terdengar: “" + heard.trim() + "”" : "";
+  }
+  function micMode() { return !!dict && checkOn && !micBlocked; }
+  function updateUI() {
+    var mm = micMode(), s = $("status"), mic = $("micBtn"), dn = $("doneBtn");
+    if (phase === "listen") s.innerHTML = "<span aria-hidden='true'>🔊</span> Dengarkan…";
+    else if (attempt) s.innerHTML = "<span aria-hidden='true'>🎤</span> Mendengarkan kamu…";
+    else if (mm) s.innerHTML = "<span aria-hidden='true'>🗣️</span> Giliranmu! Tekan 🎤 lalu baca";
+    else s.innerHTML = "<span aria-hidden='true'>🗣️</span> Giliranmu! Baca dengan suara keras";
+    mic.hidden = !mm;
+    mic.disabled = phase === "listen";
+    mic.textContent = attempt ? "⏹ Selesai membaca" : "🎤 Baca sekarang";
+    $("again").disabled = !!attempt;
+    if (mm) { dn.hidden = fails < 2; dn.textContent = "Lanjut saja ➜"; dn.disabled = phase === "listen" || !!attempt; }
+    else { dn.hidden = false; dn.textContent = "Sudah membaca ✓"; dn.disabled = phase === "listen"; }
+    $("foot").textContent = mm
+      ? "Tekan Baca sekarang, ucapkan kata di layar dengan jelas, lalu tunggu hasilnya. Ketuk suku kata untuk mendengarnya sendiri."
+      : "Ketuk suku kata untuk mendengarnya sendiri. Setelah kamu membaca dengan suara keras, tekan Sudah membaca.";
+  }
+  function abortMic() {
+    var a = attempt;
+    if (!a) return;
+    clearTimeout(a.timer); a.done = true; attempt = null;
+    try { if (dict) dict.stop().catch(function () {}); } catch (e) {}
+  }
+  function success(h) {
+    setFb("ok", "Bagus! Bacaanmu sesuai.", h);
+    finishWord(true);
+  }
+  function evaluate(a) {
+    var h = (a.heard || "").trim();
+    if (!h) { fails++; setFb("bad", "Aku belum mendengar suaramu. Dekatkan mikrofon, lalu coba lagi.", ""); updateUI(); return; }
+    var sc = bestScore(a);
+    if (sc >= 0.75) { success(h); return; }
+    fails++;
+    setFb(sc >= 0.5 ? "near" : "bad",
+      sc >= 0.5 ? "Hampir benar! Dengar lagi, lalu coba baca sekali lagi." : "Belum cocok. Dengar lagi, lalu baca pelan-pelan, suku kata demi suku kata.", h);
+    updateUI();
+  }
+  function endAttempt(a, reason) {
+    if (!a || attempt !== a) return;
+    clearTimeout(a.timer); attempt = null;
+    if (a.done) { updateUI(); return; }
+    if (reason === "not_granted") { micBlocked = true; blockedNote(); }
+    else if (reason === "unavailable") {
+      if (dictLang) { dictLang = null; setFb("near", "Pengenalan suara bahasa Indonesia belum tersedia di sini. Tekan Baca sekarang lagi untuk memakai bahasa perangkat.", ""); }
+      else { micBlocked = true; setFb("bad", "Cek bacaan belum tersedia di tampilan ini. Gunakan tombol Sudah membaca.", ""); }
+    }
+    else if (reason === "dismissed" || reason === "hidden") setFb("", "", "");
+    else if (reason === "rate_limited") setFb("near", "Coba lagi sebentar lagi.", "");
+    else if (reason === "upstream_error") setFb("bad", "Suara belum bisa diproses. Coba lagi." + (dict && dict.lastError && dict.lastError() ? " (kode: " + dict.lastError() + ")" : ""), "");
+    else { evaluate(a); return; }
+    updateUI();
+  }
+  function blockedNote() {
+    var code = dict && dict.lastError ? dict.lastError() : "";
+    var framed = false;
+    try { framed = window.top !== window.self; } catch (e) { framed = true; }
+    setFb("bad", "Mikrofon belum bisa dipakai" + (code ? " (kode: " + code + ")" : "") + ". " +
+      (framed ? "Halaman ini tertanam di situs lain (misalnya Google Sites), jadi mikrofon diblokir. Buka lewat tab sendiri, atau lanjut dengan tombol Sudah membaca."
+              : "Periksa izin mikrofon di peramban, atau lanjut dengan tombol Sudah membaca."), "");
+    if (framed && /^https?:/.test(location.href)) { var a = $("openTab"); a.href = location.href; a.hidden = false; }
+  }
+  function micClick() {
+    if (!dict) return;
+    if (attempt) { setFb("listen", "Memeriksa bacaanmu…", attempt.heard); dict.stop().catch(function () {}); return; }
+    stopAll(); ctx();
+    var a = attempt = { heard: "", done: false, timer: null };
+    setFb("listen", "Mendengarkan…", "");
+    updateUI();
+    var p;
+    try { p = dict.start(dictLang ? { language: dictLang } : undefined); } catch (e) { p = Promise.reject({ code: "upstream_error" }); }
+    p.then(function () {
+      if (attempt === a && !a.done) {
+        a.timer = setTimeout(function () { try { dict.stop().catch(function () {}); } catch (e) {} }, Math.min(15000, 4000 + cur.text.length * 900));
+      }
+    }, function (err) { endAttempt(a, err && err.code); });
+  }
+  $("micBtn").addEventListener("click", micClick);
+  $("checkTgl").checked = checkOn;
+  $("checkTgl").addEventListener("change", function (e) {
+    checkOn = e.target.checked; store("ayo.check", checkOn ? "1" : "0");
+    abortMic(); setFb("", "", ""); updateUI();
+  });
+  function bestScore(a) {
+    var b = score(a.heard || "");
+    (a.alts || []).forEach(function (t) { b = Math.max(b, score(t)); });
+    return b;
+  }
+  // Pengenal suara bawaan peramban (Chrome/Edge), dibungkus agar bentuknya sama dengan capability dictation.
+  function makeWebSpeech(SR) {
+    var rec = null, ended = true, pH = [], fH = [], sH = [], waiters = [], lastErr = "";
+    function setState(s, reason) { sH.slice().forEach(function (f) { f({ state: s, reason: reason }); }); }
+    function finish(reason) {
+      if (ended) return;
+      ended = true;
+      setState("idle", reason);
+      var w = waiters; waiters = [];
+      w.forEach(function (f) { f(); });
+    }
+    function sub(list, f) { list.push(f); return function () { var i = list.indexOf(f); if (i !== -1) list.splice(i, 1); }; }
+    return {
+      start: function (o) {
+        return new Promise(function (res, rej) {
+          if (!ended) { res(); return; }
+          var r, started = false, err = null, wd = null;
+          lastErr = "";
+          try { r = new SR(); } catch (e) { rej({ code: "unavailable", message: "no recognizer" }); return; }
+          rec = r; ended = false;
+          if (o && o.language) r.lang = o.language === "id" ? "id-ID" : o.language;
+          r.interimResults = true; r.continuous = false; r.maxAlternatives = 3;
+          r.onstart = function () { started = true; clearTimeout(wd); setState("listening"); res(); };
+          r.onspeechstart = function () { pH.slice().forEach(function (f) { f({ text: "", speaking: true }); }); };
+          r.onresult = function (ev) {
+            var interim = "";
+            for (var i = ev.resultIndex; i < ev.results.length; i++) {
+              var rs = ev.results[i];
+              if (rs.isFinal) {
+                var alts = [];
+                for (var k = 0; k < rs.length; k++) alts.push(rs[k].transcript);
+                fH.slice().forEach(function (f) { f({ text: " " + alts[0], alts: alts }); });
+              } else { interim += rs[0].transcript; }
+            }
+            pH.slice().forEach(function (f) { f({ text: interim }); });
+          };
+          r.onerror = function (ev) { err = ev && ev.error; lastErr = String(err || ""); };
+          r.onend = function () {
+            if (rec !== r) return;
+            clearTimeout(wd);
+            var reason = "stopped";
+            if (err === "not-allowed" || err === "service-not-allowed" || err === "audio-capture") reason = "not_granted";
+            else if (err === "language-not-supported") reason = "unavailable";
+            else if (err === "network") reason = "upstream_error";
+            if (!started) rej({ code: reason, message: String(err || "") });
+            finish(reason);
+          };
+          wd = setTimeout(function () {
+            if (started || ended || rec !== r) return;
+            lastErr = lastErr || "no-start";
+            try { r.abort(); } catch (e) {}
+            rej({ code: "not_granted", message: "no-start" });
+            finish("not_granted");
+          }, 12000);
+          setState("starting");
+          try { r.start(); } catch (e) { ended = true; setState("idle", "upstream_error"); rej({ code: "upstream_error", message: String(e) }); }
+        });
+      },
+      stop: function () {
+        return new Promise(function (res) {
+          if (ended) { res(); return; }
+          waiters.push(res);
+          var rr = rec;
+          try { rr.stop(); } catch (e) { finish("stopped"); return; }
+          setTimeout(function () {
+            if (!ended && rec === rr) { try { rr.abort(); } catch (e) {} finish("stopped"); }
+          }, 1500);
+        });
+      },
+      active: function () { return !ended; },
+      lastError: function () { return lastErr; },
+      onPartial: function (f) { return sub(pH, f); },
+      onFinal: function (f) { return sub(fH, f); },
+      onState: function (f) { return sub(sH, f); }
+    };
+  }
+  function setMicNote(ok, web) {
+    var n = $("micNote");
+    n.hidden = false;
+    n.textContent = ok
+      ? (web ? "Cek bacaan aktif lewat mikrofon peramban. Saat pertama kali, izinkan mikrofon. Hasil terbaik di Chrome atau Edge, di ruangan yang tenang."
+             : "Cek bacaan aktif. Saat pertama kali, izinkan pemakaian suara. Hasil terbaik di ruangan yang tenang.")
+      : "Cek bacaan lewat suara belum tersedia di peramban ini (gunakan Chrome atau Edge, dibuka lewat alamat https). Tombol Sudah membaca dipakai sebagai gantinya.";
+    $("checkWrap").hidden = !ok;
+  }
+  function wire(d, web) {
+        dict = d;
+        d.onPartial(function (e) { if (attempt && (e.text || e.speaking)) setFb("listen", "Kamu sedang membaca…", e.text); });
+        d.onFinal(function (e) {
+          var a = attempt;
+          if (!a || a.done) return;
+          a.heard += e.text; a.alts = (a.alts || []).concat(e.alts || []);
+          if (bestScore(a) >= 0.75) {
+            a.done = true; clearTimeout(a.timer);
+            try { d.stop().catch(function () {}); } catch (x) {}
+            success(a.heard);
+          }
+        });
+        d.onState(function (e) { if (e.state === "idle") endAttempt(attempt, e.reason || "stopped"); else updateUI(); });
+        setMicNote(true, web); updateUI();
+  }
+  function fallback() {
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SR) wire(makeWebSpeech(SR), true); else setMicNote(false);
+  }
+  try {
+    if (window.claude && window.claude.use) window.claude.use("dictation").then(function (d) { if (d) wire(d, false); else fallback(); }, fallback);
+    else fallback();
+  } catch (e) { fallback(); }
+
+  if (hasTTS) { speechSynthesis.onvoiceschanged = fillVoices; }
+  fillVoices();
+})();
+</script>
+
+</body></html>
